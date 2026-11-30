@@ -72,6 +72,31 @@ void CommandManager::RegisterToDiscord(dpp::cluster& bot, dpp::snowflake guild_i
     }
 }
 
+void CommandManager::ClearGuildCommands(dpp::cluster& bot, dpp::snowflake guild_id) {
+    std::cout << "[CommandManager] Menghapus semua slash command lokal di server " << guild_id << "...\n";
+    bot.guild_bulk_command_delete(guild_id, [guild_id](const dpp::confirmation_callback_t& result) {
+        if (result.is_error()) {
+            std::cerr << "[CommandManager] Gagal menghapus guild commands untuk " << guild_id
+                      << ": " << result.get_error().message << "\n";
+        } else {
+            std::cout << "[CommandManager] Berhasil membersihkan semua slash command lokal di server "
+                      << guild_id << "!\n";
+        }
+    });
+}
+
+void CommandManager::ClearGlobalCommands(dpp::cluster& bot) {
+    std::cout << "[CommandManager] Menghapus semua slash command global...\n";
+    bot.global_bulk_command_delete([](const dpp::confirmation_callback_t& result) {
+        if (result.is_error()) {
+            std::cerr << "[CommandManager] Gagal menghapus global commands: "
+                      << result.get_error().message << "\n";
+        } else {
+            std::cout << "[CommandManager] Berhasil membersihkan semua slash command global!\n";
+        }
+    });
+}
+
 const std::unordered_map<std::string, std::unique_ptr<ICommand>>& CommandManager::GetCommands() const {
     return commands_;
 }

@@ -21,11 +21,69 @@
 #include <iostream>
 #include "dpp/dpp.h"
 
-int main() {
+static BotStartupOptions ParseCliArgs(int argc, char* argv[]) {
+    BotStartupOptions options;
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
 
-  ///-----
+        if (arg == "--help" || arg == "-h") {
+            std::cout << "Lyudya Discord Bot - Opsi Argumen CLI:\n\n"
+                      << "  --clean-guild <guild_id>, -cg <guild_id>   Hapus semua slash command lokal di server tertentu (mengatasi duplikat)\n"
+                      << "  --clean-global,           -cgl             Hapus semua slash command global\n"
+                      << "  --dev-guild <guild_id>,   -dg <guild_id>   Daftarkan slash command HANYA ke server tertentu (instan untuk dev)\n"
+                      << "  --no-register                              Jangan mendaftarkan command ke Discord saat start\n"
+                      << "  --exit,                   -e               Keluar dari bot setelah operasi selesai (tidak stay online)\n"
+                      << "  --help,                   -h               Tampilkan bantuan ini\n\n"
+                      << "Contoh penggunaan:\n"
+                      << "  ./bot --clean-guild 1270735247922692177\n"
+                      << "  ./bot --clean-guild 1270735247922692177 --exit\n"
+                      << "  ./bot --dev-guild 1270735247922692177\n";
+            std::exit(0);
+        } else if (arg == "--clean-guild" || arg == "-cg" || arg == "-clean") {
+            if (i + 1 < argc) {
+                try {
+                    options.clean_guild_id = std::stoull(argv[++i]);
+                } catch (...) {
+                    std::cerr << "[ERROR] Guild ID tidak valid untuk " << arg << "\n";
+                }
+            } else {
+                std::cerr << "[ERROR] " << arg << " membutuhkan argumen <guild_id>\n";
+            }
+        } else if (arg == "--dev-guild" || arg == "-dg") {
+            if (i + 1 < argc) {
+                try {
+                    options.dev_guild_id = std::stoull(argv[++i]);
+                } catch (...) {
+                    std::cerr << "[ERROR] Guild ID tidak valid untuk " << arg << "\n";
+                }
+            } else {
+                std::cerr << "[ERROR] " << arg << " membutuhkan argumen <guild_id>\n";
+            }
+        } else if (arg == "--clean-global" || arg == "-cgl") {
+            options.clean_global = true;
+        } else if (arg == "--no-register") {
+            options.no_register = true;
+        } else if (arg == "--exit" || arg == "-e") {
+            options.exit_after_sync = true;
+        } else {
+            try {
+                options.clean_guild_id = std::stoull(arg);
+                std::cout << "[INFO] Terdeteksi guild ID: " << options.clean_guild_id << " untuk dibersihkan.\n";
+            } catch (...) {
+                std::cerr << "[WARN] Argumen tidak dikenali: " << arg << " (gunakan --help untuk bantuan)\n";
+            }
+        }
+    }
+    return options;
+}
 
-  BotConfigStructData cfg = config::LoadBotConfig();
+int main(int argc, char* argv[]) {
+
+    BotStartupOptions startup_options = ParseCliArgs(argc, argv);
+
+    ///-----
+
+    BotConfigStructData cfg = config::LoadBotConfig();
 
     if (!cfg.valid) return 1;
 
@@ -38,7 +96,7 @@ int main() {
     ServerSessionState server_state;
     UserSessionState user_state;
 
-    BotHandler handler(bot_state, button_state, server_state, user_state);
+    BotHandler handler(bot_state, button_state, server_state, user_state, startup_options);
 
 
     // From now on, you are gonna see most bot event logic "bot.on_something".

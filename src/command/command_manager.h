@@ -27,6 +27,12 @@ public:
     /// Bulk register all command definitions with Discord (global or for specific guild)
     void RegisterToDiscord(dpp::cluster& bot, dpp::snowflake guild_id = 0);
 
+    /// Delete all slash commands registered on a specific guild (fixes duplicate commands)
+    void ClearGuildCommands(dpp::cluster& bot, dpp::snowflake guild_id);
+
+    /// Delete all globally registered slash commands
+    void ClearGlobalCommands(dpp::cluster& bot);
+
     /// Get all registered commands
     const std::unordered_map<std::string, std::unique_ptr<ICommand>>& GetCommands() const;
 

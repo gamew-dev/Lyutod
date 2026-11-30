@@ -29,12 +29,14 @@ BotHandler::BotHandler(
   BotSessionState& bot_state,
   ButtonSessionState& button_state,
   ServerSessionState& server_state,
-  UserSessionState& user_state
+  UserSessionState& user_state,
+  const BotStartupOptions& options
 )
   :bot_state_(bot_state),
     button_state_(button_state),
     server_state_(server_state),
-    user_state_(user_state)
+    user_state_(user_state),
+    options_(options)
 {
     command_manager_.RegisterDefaultCommands();
 }
@@ -1109,7 +1111,29 @@ void BotHandler::OnReady(dpp::cluster& bot, const dpp::ready_t& event) {
     (void)event;
 
     if (dpp::run_once<struct register_bot_commands>()) {
-        command_manager_.RegisterToDiscord(bot);
+        if (options_.clean_global) {
+            command_manager_.ClearGlobalCommands(bot);
+        }
+
+        if (options_.clean_guild_id != 0) {
+            command_manager_.ClearGuildCommands(bot, options_.clean_guild_id);
+        }
+
+        if (options_.dev_guild_id != 0) {
+            std::cout << "[INFO] Mode Dev: Mendaftarkan command hanya ke guild " << options_.dev_guild_id << "\n";
+            command_manager_.RegisterToDiscord(bot, options_.dev_guild_id);
+        } else if (!options_.no_register && !options_.clean_global) {
+            command_manager_.RegisterToDiscord(bot);
+        }
+
+        if (options_.exit_after_sync) {
+            std::cout << "[INFO] Operasi sinkronisasi command selesai. Menutup bot dalam 3 detik...\n";
+            bot.start_timer([&bot](dpp::timer h) {
+                bot.stop_timer(h);
+                bot.shutdown();
+            }, 3);
+            return;
+        }
     }
 
     // First time startup resence setting

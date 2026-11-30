@@ -36,6 +36,14 @@ class ButtonSessionState;
 class ServerSessionState;
 class UserSessionState;
 
+struct BotStartupOptions {
+    dpp::snowflake clean_guild_id = 0;
+    dpp::snowflake dev_guild_id = 0;
+    bool clean_global = false;
+    bool no_register = false;
+    bool exit_after_sync = false;
+};
+
 class BotHandler
 {
     public:
@@ -44,7 +52,8 @@ class BotHandler
     BotHandler(BotSessionState& bot_state,
                ButtonSessionState& button_state,
                ServerSessionState& server_state,
-               UserSessionState& user_state);
+               UserSessionState& user_state,
+               const BotStartupOptions& options = {});
 
     void OnReady(dpp::cluster& bot, const dpp::ready_t& event);
     void OnLog(dpp::cluster& bot, const dpp::log_t& event);
@@ -64,6 +73,7 @@ class BotHandler
     ServerSessionState& server_state_;
     UserSessionState& user_state_;
 
+    BotStartupOptions options_;
     commands::CommandManager command_manager_;
 
 };
