@@ -27,7 +27,7 @@ public:
   size_t Size() const;
   void Clear();
 
-  template<typename Fn>
+  template <typename Fn>
   void ForEach(Fn fn) {
     std::lock_guard<std::mutex> lock(mutex_);
     for (auto& [id, session] : data_) {
@@ -40,4 +40,4 @@ private:
   std::unordered_map<u_int64_t, std::shared_ptr<ServerSessionStructData>> data_;
 };
 
-#endif // SERVER_SESSIONS_H
+#endif  // SERVER_SESSIONS_H

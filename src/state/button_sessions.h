@@ -10,27 +10,27 @@
 
 class ButtonSessionState {
 public:
-    ButtonSessionState() = default;
+  ButtonSessionState() = default;
 
-    bool Has(const std::string& event_id) const;
-    bool Has(u_int64_t message_id) const;
+  bool Has(const std::string& event_id) const;
+  bool Has(u_int64_t message_id) const;
 
-    ButtonSessionStructData& Get(const std::string& event_id);
-    ButtonSessionStructData& Get(u_int64_t message_id);
+  ButtonSessionStructData& Get(const std::string& event_id);
+  ButtonSessionStructData& Get(u_int64_t message_id);
 
-    void Set(const std::string& event_id, const ButtonSessionStructData& session);
-    void Set(u_int64_t message_id, const ButtonSessionStructData& session);
+  void Set(const std::string& event_id, const ButtonSessionStructData& session);
+  void Set(u_int64_t message_id, const ButtonSessionStructData& session);
 
-    void Remove(const std::string& event_id);
-    void Remove(u_int64_t message_id);
+  void Remove(const std::string& event_id);
+  void Remove(u_int64_t message_id);
 
-    void Cleanup(std::chrono::minutes max_idle = std::chrono::minutes(15));
-    size_t Size() const;
-    void Clear();
+  void Cleanup(std::chrono::minutes max_idle = std::chrono::minutes(15));
+  size_t Size() const;
+  void Clear();
 
 private:
-    mutable std::mutex mutex_;
-    std::unordered_map<std::string, ButtonSessionStructData> data_;
+  mutable std::mutex mutex_;
+  std::unordered_map<std::string, ButtonSessionStructData> data_;
 };
 
-#endif // BUTTON_SESSIONS_H
+#endif  // BUTTON_SESSIONS_H

@@ -21,26 +21,18 @@
 
 #include <dpp/dpp.h>
 
+// #include "state/bot_state.h"
 
-//#include "state/bot_state.h"
-
-///ctor
-BotHandler::BotHandler(
-  BotSessionState& bot_state,
-  ButtonSessionState& button_state,
-  ServerSessionState& server_state,
-  UserSessionState& user_state,
-  const BotStartupOptions& options
-)
-  :bot_state_(bot_state),
-    button_state_(button_state),
-    server_state_(server_state),
-    user_state_(user_state),
-    options_(options)
-{
-    command_manager_.RegisterDefaultCommands();
+/// ctor
+BotHandler::BotHandler(BotSessionState& bot_state, ButtonSessionState& button_state, ServerSessionState& server_state,
+                       UserSessionState& user_state, const BotStartupOptions& options)
+    : bot_state_(bot_state),
+      button_state_(button_state),
+      server_state_(server_state),
+      user_state_(user_state),
+      options_(options) {
+  command_manager_.RegisterDefaultCommands();
 }
-
 
 /**
  *  handleMessage
@@ -121,7 +113,7 @@ void BotHandler::handleMessage(dpp::cluster& bot, const dpp::message_create_t& e
             });
 
 
-    	}
+      }
 
     if (
         text == "sefi" || text == "sfi"   ||
@@ -251,7 +243,6 @@ void BotHandler::handleMessage(dpp::cluster& bot, const dpp::message_create_t& e
 }
 */
 
-
 /**
  *  handleAiRequest
  *
@@ -324,7 +315,7 @@ void BotHandler::handleAiRequest(dpp::cluster& bot, const dpp::message_create_t&
     } else {
         std::string memoryRead = Config::userReadMemory(userID_str);
         BotHandler::UserSessions[userID] = std::make_shared<UserSessionStruct>(UserSessionStruct{
-            memoryRead, 
+            memoryRead,
             std::chrono::steady_clock::now()
         });
     }
@@ -354,9 +345,9 @@ void BotHandler::handleAiRequest(dpp::cluster& bot, const dpp::message_create_t&
     "Jawablah secara alami, ekspresif, dan singkat, seolah-olah kamu manusia yang sedang berbincang, bukan asisten."
     "Hindari pnutup formal kayak ”semoga membantu” atau ”apakah ada hal lain”. "
     "Fokus ke isi obrolan, jangan jelasin teknis panjang lebar kecuali diminta. "
-    "Kalau ada hal sepele, jawab sepele juga, boleh bercanda dikit. ikuti perkembangan jaman juga, gunakan emot nangis buat ketawa"
-    "Saya bakal kasih memory tentang user dan histori obrolan (kadang kosong). "
-    "Jawablah dalam format JSON dengan dua field: {”output”: ”jawaban untuk user”, ”memory”: ”catatan penting atau jika tidak ada berikan '-'”}"
+    "Kalau ada hal sepele, jawab sepele juga, boleh bercanda dikit. ikuti perkembangan jaman juga, gunakan emot nangis
+buat ketawa" "Saya bakal kasih memory tentang user dan histori obrolan (kadang kosong). " "Jawablah dalam format JSON
+dengan dua field: {”output”: ”jawaban untuk user”, ”memory”: ”catatan penting atau jika tidak ada berikan '-'”}"
     "Contoh: [JANGAN DIMASUKKAN KE MEMORY, INI HANYA CONTOH]"
     "[user]: Saya suka apel"
     "[anda]: {”output”: ”ohh suka apel toh” (atau) ”ywdh sih”, ”memory”: ”suka apel”}"
@@ -442,7 +433,8 @@ void BotHandler::handleAiRequest(dpp::cluster& bot, const dpp::message_create_t&
     /// Request and make an answer
 
     if (isNewSession) {
-        bot.message_create(dpp::message(channelID, "Sesi Chat dimulai, sesi akan berakhir setelah > 10 menit tidak ada pesan baru."),
+        bot.message_create(dpp::message(channelID, "Sesi Chat dimulai, sesi akan berakhir setelah > 10 menit tidak ada
+pesan baru."),
             [&, channelID, postdata, headers](const dpp::confirmation_callback_t& cb) {
                 if (cb.is_error()) return;
 
@@ -473,8 +465,8 @@ void BotHandler::makeAIRequest(dpp::cluster &bot,
         "https://api.openai.com/v1/chat/completions",
         dpp::m_post,
         [&, user, server, channelID](const dpp::http_request_completion_t& cc) {
-            if (Config::isLog) std::cout << "[Log]: Done requesting with status:" << std::to_string(cc.status) << std::endl;
-            if (cc.status == 200) {
+            if (Config::isLog) std::cout << "[Log]: Done requesting with status:" << std::to_string(cc.status) <<
+std::endl; if (cc.status == 200) {
                 /// Success
                 //  if the callback completion status is 200 or success
                 //  we got the ai answer. however, the content is still in
@@ -558,7 +550,8 @@ void BotHandler::makeAIRequest(dpp::cluster &bot,
                 }
             } else {
                 if (Config::isLog) std::cout << "[Err]: " << cc.body << "\n";
-                //bot.message_create(dpp::message(channelID, "<@465096085224947722>, status: " + std::to_string(cc.status)));
+                //bot.message_create(dpp::message(channelID, "<@465096085224947722>, status: " +
+std::to_string(cc.status)));
             }
         },
         postdata,
@@ -568,7 +561,6 @@ void BotHandler::makeAIRequest(dpp::cluster &bot,
 
 }
 */
-
 
 /**
  *  handleSlash
@@ -689,11 +681,10 @@ void BotHandler::handleGuildNewMem(dpp::cluster& bot, const dpp::guild_member_ad
     if (Config::isLog) std::cout << "[LOG]New member in server: " << guildConfig.name << std::endl;
 
     if (guildConfig.autoRoleEnabled) {
-        bot.guild_member_add_role(server, tokoh.id, guildConfig.autoRoleID, [&guildConfig](const dpp::confirmation_callback_t& callback) {
-            if (callback.is_error()) {
-                if (Config::isLog) std::cerr << "\e[0;31m"<<"[ERR]" << "\e[0m"<< " Can't given the role: " << callback.get_error().message << "\n";
-            } else {
-                if (Config::isLog) std::cout << "[LOG] Successfully given the role: " << guildConfig.autoRoleName << std::endl;
+        bot.guild_member_add_role(server, tokoh.id, guildConfig.autoRoleID, [&guildConfig](const
+dpp::confirmation_callback_t& callback) { if (callback.is_error()) { if (Config::isLog) std::cerr << "\e[0;31m"<<"[ERR]"
+<< "\e[0m"<< " Can't given the role: " << callback.get_error().message << "\n"; } else { if (Config::isLog) std::cout <<
+"[LOG] Successfully given the role: " << guildConfig.autoRoleName << std::endl;
             }
         });
 
@@ -729,8 +720,8 @@ void BotHandler::handleGuildNewMem(dpp::cluster& bot, const dpp::guild_member_ad
 
                 }
                 else {
-                    bot.channel_get(guildConfig.memberCountChannel1, [&bot, event, totalMember](const dpp::confirmation_callback_t& cc) {
-                        if (!cc.is_error()) {
+                    bot.channel_get(guildConfig.memberCountChannel1, [&bot, event, totalMember](const
+dpp::confirmation_callback_t& cc) { if (!cc.is_error()) {
 
                             dpp::channel ch = std::get<dpp::channel>(cc.value);
                             std::string base = ch.name.substr(0, ch.name.find(" : "));
@@ -741,11 +732,13 @@ void BotHandler::handleGuildNewMem(dpp::cluster& bot, const dpp::guild_member_ad
                             bot.channel_edit(ch, [&bot, &event, ch](const dpp::confirmation_callback_t& cc2) {
                                 if (cc2.is_error()) {
                                     if (Config::isLog) std::cout << "[Debug]: all member error..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> error untuk all member: " + cc2.get_error().message));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> error untuk all member: " + cc2.get_error().message));
 
                                 } else {
                                     if (Config::isLog) std::cout << "[Debug]: all member updated..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> terupdate"));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> terupdate"));
 
                                 }
 
@@ -759,8 +752,8 @@ void BotHandler::handleGuildNewMem(dpp::cluster& bot, const dpp::guild_member_ad
 
                 }
                 else {
-                    bot.channel_get(guildConfig.memberCountChannel2, [&bot, event, humanMember](const dpp::confirmation_callback_t& cc) {
-                        if (!cc.is_error()) {
+                    bot.channel_get(guildConfig.memberCountChannel2, [&bot, event, humanMember](const
+dpp::confirmation_callback_t& cc) { if (!cc.is_error()) {
 
                             dpp::channel ch = std::get<dpp::channel>(cc.value);
                             std::string base = ch.name.substr(0, ch.name.find(" : "));
@@ -771,11 +764,13 @@ void BotHandler::handleGuildNewMem(dpp::cluster& bot, const dpp::guild_member_ad
                             bot.channel_edit(ch, [&bot, &event, ch](const dpp::confirmation_callback_t& cc2) {
                                 if (cc2.is_error()) {
                                     if (Config::isLog) std::cout << "[Debug]: human only error..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> error untuk member only: " + cc2.get_error().message));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> error untuk member only: " + cc2.get_error().message));
 
                                 } else {
                                     if (Config::isLog) std::cout << "[Debug]: human only updated..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> terupdate"));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> terupdate"));
 
                                 }
 
@@ -789,8 +784,8 @@ void BotHandler::handleGuildNewMem(dpp::cluster& bot, const dpp::guild_member_ad
 
                 }
                 else {
-                    bot.channel_get(guildConfig.memberCountChannel3, [&bot, event, botMember](const dpp::confirmation_callback_t& cc) {
-                        if (!cc.is_error()) {
+                    bot.channel_get(guildConfig.memberCountChannel3, [&bot, event, botMember](const
+dpp::confirmation_callback_t& cc) { if (!cc.is_error()) {
 
                             dpp::channel ch = std::get<dpp::channel>(cc.value);
                             std::string base = ch.name.substr(0, ch.name.find(" : "));
@@ -801,11 +796,13 @@ void BotHandler::handleGuildNewMem(dpp::cluster& bot, const dpp::guild_member_ad
                             bot.channel_edit(ch, [&bot, &event, ch](const dpp::confirmation_callback_t& cc2) {
                                 if (cc2.is_error()) {
                                     if (Config::isLog) std::cout << "[Debug]: bot only fail..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> error untuk bot only: " + cc2.get_error().message));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> error untuk bot only: " + cc2.get_error().message));
 
                                 } else {
                                     if (Config::isLog) std::cout << "[Debug]: bot only updated..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> terupdate"));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> terupdate"));
 
                                 }
 
@@ -866,8 +863,8 @@ void BotHandler::handleGuildRemMem(dpp::cluster& bot, const dpp::guild_member_re
 
                 }
                 else {
-                    bot.channel_get(guildConfig.memberCountChannel1, [&bot, event, totalMember](const dpp::confirmation_callback_t& cc) {
-                        if (!cc.is_error()) {
+                    bot.channel_get(guildConfig.memberCountChannel1, [&bot, event, totalMember](const
+dpp::confirmation_callback_t& cc) { if (!cc.is_error()) {
 
                             dpp::channel ch = std::get<dpp::channel>(cc.value);
                             std::string base = ch.name.substr(0, ch.name.find(" : "));
@@ -878,11 +875,13 @@ void BotHandler::handleGuildRemMem(dpp::cluster& bot, const dpp::guild_member_re
                             bot.channel_edit(ch, [&bot, &event, ch](const dpp::confirmation_callback_t& cc2) {
                                 if (cc2.is_error()) {
                                     if (Config::isLog) std::cout << "[Debug]: all member error..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> error untuk all member: " + cc2.get_error().message));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> error untuk all member: " + cc2.get_error().message));
 
                                 } else {
                                     if (Config::isLog) std::cout << "[Debug]: all member updated..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> terupdate"));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> terupdate"));
 
                                 }
 
@@ -896,8 +895,8 @@ void BotHandler::handleGuildRemMem(dpp::cluster& bot, const dpp::guild_member_re
 
                 }
                 else {
-                    bot.channel_get(guildConfig.memberCountChannel2, [&bot, event, humanMember](const dpp::confirmation_callback_t& cc) {
-                        if (!cc.is_error()) {
+                    bot.channel_get(guildConfig.memberCountChannel2, [&bot, event, humanMember](const
+dpp::confirmation_callback_t& cc) { if (!cc.is_error()) {
 
                             dpp::channel ch = std::get<dpp::channel>(cc.value);
                             std::string base = ch.name.substr(0, ch.name.find(" : "));
@@ -908,11 +907,13 @@ void BotHandler::handleGuildRemMem(dpp::cluster& bot, const dpp::guild_member_re
                             bot.channel_edit(ch, [&bot, &event, ch](const dpp::confirmation_callback_t& cc2) {
                                 if (cc2.is_error()) {
                                     if (Config::isLog) std::cout << "[Debug]: human only error..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> error untuk member only: " + cc2.get_error().message));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> error untuk member only: " + cc2.get_error().message));
 
                                 } else {
                                     if (Config::isLog) std::cout << "[Debug]: human only updated..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> terupdate"));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> terupdate"));
 
                                 }
 
@@ -926,8 +927,8 @@ void BotHandler::handleGuildRemMem(dpp::cluster& bot, const dpp::guild_member_re
 
                 }
                 else {
-                    bot.channel_get(guildConfig.memberCountChannel3, [&bot, event, botMember](const dpp::confirmation_callback_t& cc) {
-                        if (!cc.is_error()) {
+                    bot.channel_get(guildConfig.memberCountChannel3, [&bot, event, botMember](const
+dpp::confirmation_callback_t& cc) { if (!cc.is_error()) {
 
                             dpp::channel ch = std::get<dpp::channel>(cc.value);
                             std::string base = ch.name.substr(0, ch.name.find(" : "));
@@ -938,11 +939,13 @@ void BotHandler::handleGuildRemMem(dpp::cluster& bot, const dpp::guild_member_re
                             bot.channel_edit(ch, [&bot, &event, ch](const dpp::confirmation_callback_t& cc2) {
                                 if (cc2.is_error()) {
                                     if (Config::isLog) std::cout << "[Debug]: bot only fail..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> error untuk bot only: " + cc2.get_error().message));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> error untuk bot only: " + cc2.get_error().message));
 
                                 } else {
                                     if (Config::isLog) std::cout << "[Debug]: bot only updated..." << std::endl;
-                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+ std::to_string(ch.id) +"> terupdate"));
+                                    //bot.message_create(dpp::message(event.command.channel_id, "<#"+
+std::to_string(ch.id) +"> terupdate"));
 
                                 }
 
@@ -1065,7 +1068,8 @@ void BotHandler::checkSessions(dpp::cluster& bot, const bool& forced) {
                         outputToken = std::to_string(it->second->outputUsage),
                         totalToken = std::to_string(it->second->inputUsage + it->second->outputUsage);
 
-            std::string closing = (forced) ? "Sesi diakhiri untuk saat ini, anda masih bisa melanjutkan percakapan tetapi tidak akan tersimpan" : "sesi telah berakhir untuk membebaskan memory, anda bisa memulainya lagi kapan saja";
+            std::string closing = (forced) ? "Sesi diakhiri untuk saat ini, anda masih bisa melanjutkan percakapan
+tetapi tidak akan tersimpan" : "sesi telah berakhir untuk membebaskan memory, anda bisa memulainya lagi kapan saja";
             std::string repl =  closing + "\n"
                                "token usage: " + inputToken + " : " + outputToken + " : " + totalToken;
 
@@ -1094,7 +1098,6 @@ void BotHandler::checkSessions(dpp::cluster& bot, const bool& forced) {
 
 */
 
-
 /// Private
 /*
 void BotHandler::handleLog(const std::string& line) {
@@ -1102,106 +1105,101 @@ void BotHandler::handleLog(const std::string& line) {
 }
 */
 
-
-
 ///-----------------------------------------------------------------------------------------
 // refactor start here
 
 void BotHandler::OnReady(dpp::cluster& bot, const dpp::ready_t& event) {
-    (void)event;
+  (void)event;
 
-    if (dpp::run_once<struct register_bot_commands>()) {
-        if (options_.clean_global) {
-            command_manager_.ClearGlobalCommands(bot);
-        }
-
-        if (options_.clean_guild_id != 0) {
-            command_manager_.ClearGuildCommands(bot, options_.clean_guild_id);
-        }
-
-        if (options_.dev_guild_id != 0) {
-            std::cout << "[INFO] Mode Dev: Mendaftarkan command hanya ke guild " << options_.dev_guild_id << "\n";
-            command_manager_.RegisterToDiscord(bot, options_.dev_guild_id);
-        } else if (!options_.no_register && !options_.clean_global) {
-            command_manager_.RegisterToDiscord(bot);
-        }
-
-        if (options_.exit_after_sync) {
-            std::cout << "[INFO] Operasi sinkronisasi command selesai. Menutup bot dalam 3 detik...\n";
-            bot.start_timer([&bot](dpp::timer h) {
-                bot.stop_timer(h);
-                bot.shutdown();
-            }, 3);
-            return;
-        }
+  if (dpp::run_once<struct register_bot_commands>()) {
+    if (options_.clean_global) {
+      command_manager_.ClearGlobalCommands(bot);
     }
 
-    // First time startup resence setting
-    bot.set_presence(dpp::presence(dpp::ps_online  , dpp::at_custom   , "Im alive!"));
+    if (options_.clean_guild_id != 0) {
+      command_manager_.ClearGuildCommands(bot, options_.clean_guild_id);
+    }
 
-    // Bot timer, for every 10 minutes bot is changing presence status
-    // and checking chatbot sessions
-    /*
-    bot.start_timer([&bot, &handler](const dpp::timer& timer){
+    if (options_.dev_guild_id != 0) {
+      std::cout << "[INFO] Mode Dev: Mendaftarkan command hanya ke guild " << options_.dev_guild_id << "\n";
+      command_manager_.RegisterToDiscord(bot, options_.dev_guild_id);
+    } else if (!options_.no_register && !options_.clean_global) {
+      command_manager_.RegisterToDiscord(bot);
+    }
 
-        handler.updatePresence(bot);
-        Config::cooldownBsok = false;
+    if (options_.exit_after_sync) {
+      std::cout << "[INFO] Operasi sinkronisasi command selesai. Menutup bot dalam 3 detik...\n";
+      bot.start_timer(
+          [&bot](dpp::timer h) {
+            bot.stop_timer(h);
+            bot.shutdown();
+          },
+          3);
+      return;
+    }
+  }
 
-        if (!Config::isShutingDown) {
-            handler.checkSessions(bot, false);
-        }
+  // First time startup resence setting
+  bot.set_presence(dpp::presence(dpp::ps_online, dpp::at_custom, "Im alive!"));
+
+  // Bot timer, for every 10 minutes bot is changing presence status
+  // and checking chatbot sessions
+  /*
+  bot.start_timer([&bot, &handler](const dpp::timer& timer){
+
+      handler.updatePresence(bot);
+      Config::cooldownBsok = false;
+
+      if (!Config::isShutingDown) {
+          handler.checkSessions(bot, false);
+      }
 
 
-    },600);
-    */
+  },600);
+  */
 }
 
 void BotHandler::OnLog(dpp::cluster& bot, const dpp::log_t& event) {
-    (void)bot;
-    (void)event;
+  (void)bot;
+  (void)event;
 }
 
 void BotHandler::OnMessageCreate(dpp::cluster& bot, const dpp::message_create_t& event) {
+  // Initialize variables for the msg author and it's content
+  // const dpp::user& tokoh = event.msg.author;
+  std::string text = event.msg.content, repl = "";
 
-    // Initialize variables for the msg author and it's content
-    //const dpp::user& tokoh = event.msg.author;
-    std::string text = event.msg.content,
-                repl = "";
+  // Lowercasing the message
+  std::transform(text.begin(), text.end(), text.begin(), ::tolower);
 
-    // Lowercasing the message
-    std::transform(text.begin(), text.end(), text.begin(), ::tolower);
+  if (utils::IsMentioned(bot, event)) {
+    // do ai or something
+    bot.message_create(dpp::message(event.msg.channel_id, "sedang turu"));
 
-    if (utils::IsMentioned(bot, event)) {
-        //do ai or something
-        bot.message_create(dpp::message(event.msg.channel_id, "sedang turu"));
+  } else if (text.rfind("$", 0) == 0) {
+    // starts with $
+    bot.message_create(dpp::message(event.msg.channel_id, responses_chat::GetEmote()));
+  } else {
+    repl = responses_chat::HandleMessage(text);
 
-    } else if (text.rfind("$", 0) == 0) {
-        // starts with $
-        bot.message_create(dpp::message(event.msg.channel_id, responses_chat::GetEmote()));
+    if (repl == "-") {
+      return;
+    } else if (repl == "react") {
+      bot.message_add_reaction(event.msg.id, event.msg.channel_id, responses_chat::GetEmote());
     } else {
+      std::string user_name = event.msg.author.global_name;
+      std::string user_id = std::to_string(event.msg.author.id);
+      std::string answer = responses_chat::MakeMessage(repl, user_name, user_id, false);
 
-        repl = responses_chat::HandleMessage(text);
-
-        if (repl == "-") {
-            return;
-        }
-        else if (repl == "react") {
-            bot.message_add_reaction(event.msg.id, event.msg.channel_id, responses_chat::GetEmote());
-        } else {
-            std::string user_name = event.msg.author.global_name;
-            std::string user_id = std::to_string(event.msg.author.id);
-            std::string answer = responses_chat::MakeMessage(repl, user_name, user_id, false);
-
-            bot.message_create(dpp::message(event.msg.channel_id, answer));
-        }
-        // else, handle basic message
+      bot.message_create(dpp::message(event.msg.channel_id, answer));
     }
-
+    // else, handle basic message
+  }
 }
 
 void BotHandler::OnSlashCommand(dpp::cluster& bot, const dpp::slashcommand_t& event) {
-    commands::CommandContext ctx{bot, event, bot_state_, server_state_, user_state_, button_state_};
-    if (!command_manager_.Route(ctx)) {
-        event.reply(dpp::message("Perintah tidak dikenali.").set_flags(dpp::m_ephemeral));
-    }
+  commands::CommandContext ctx{bot, event, bot_state_, server_state_, user_state_, button_state_};
+  if (!command_manager_.Route(ctx)) {
+    event.reply(dpp::message("Perintah tidak dikenali.").set_flags(dpp::m_ephemeral));
+  }
 }

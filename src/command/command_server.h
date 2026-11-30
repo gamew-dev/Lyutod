@@ -7,15 +7,15 @@ namespace commands {
 
 class ServerCommand : public ICommand {
 public:
-    std::string GetName() const override { return "server"; }
-    dpp::slashcommand GetDefinition(dpp::snowflake bot_id) const override;
-    void Execute(const CommandContext& ctx) override;
+  std::string GetName() const override { return "server"; }
+  dpp::slashcommand GetDefinition(dpp::snowflake bot_id) const override;
+  void Execute(const CommandContext& ctx) override;
 
 private:
-    void HandleInfo(const CommandContext& ctx);
-    void HandleIcon(const CommandContext& ctx);
+  void HandleInfo(const CommandContext& ctx);
+  void HandleIcon(const CommandContext& ctx);
 };
 
-} // namespace commands
+}  // namespace commands
 
-#endif // COMMAND_SERVER_H
+#endif  // COMMAND_SERVER_H

@@ -1,44 +1,36 @@
 #ifndef UTILS_H
 #define UTILS_H
 
-//#include "dpp/dpp.h"
+// #include "dpp/dpp.h"
 
-#include <string> // std::string
-#include <chrono> // std::time_t
-
+#include <string>  // std::string
+#include <chrono>  // std::time_t
 
 namespace dpp {
-    class cluster;
-    struct message_create_t;
-}
+class cluster;
+struct message_create_t;
+}  // namespace dpp
 
-namespace utils
-{
+namespace utils {
 
-std::string GetRam(); // get ram size
+std::string GetRam();  // get ram size
 
-std::string GetTime(const std::time_t& time)    ; // get online time
+std::string GetTime(const std::time_t& time);  // get online time
 
-std::string GetPing(const dpp::cluster& bot)    ; // get latency
+std::string GetPing(const dpp::cluster& bot);  // get latency
 
-std::string ClearMention(const std::string& message,
-                         const std::string& id);
+std::string ClearMention(const std::string& message, const std::string& id);
 
 std::string GetStatus();
 
-int  GetDay(); // get day (0 - 6) format
+int GetDay();  // get day (0 - 6) format
 
-bool IsMentioned(dpp::cluster& bot,
-                 const dpp::message_create_t& event);
-void ChangeChannelName(dpp::cluster& bot,
-                       const u_int64_t& channel_id,
-                       const std::string& sync_value,
+bool IsMentioned(dpp::cluster& bot, const dpp::message_create_t& event);
+void ChangeChannelName(dpp::cluster& bot, const u_int64_t& channel_id, const std::string& sync_value,
                        const std::string& new_name);
 
-void ChangeChannelName(dpp::cluster& bot,
-                       const u_int64_t& channel_id,
-                       const std::string& new_name);
+void ChangeChannelName(dpp::cluster& bot, const u_int64_t& channel_id, const std::string& new_name);
 
-}
+}  // namespace utils
 
-#endif // UTILS_H
+#endif  // UTILS_H

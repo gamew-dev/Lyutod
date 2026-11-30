@@ -16,108 +16,102 @@
 namespace config {
 
 /**
-*   ClientLoadConfig
-*
-*   Load the bot config, if found and valid then load and return true
-*   While the file nowhere to be found then create new one and return
-*   false which mean terminate the program
-*   See also: main.cpp
-*
-*/
+ *   ClientLoadConfig
+ *
+ *   Load the bot config, if found and valid then load and return true
+ *   While the file nowhere to be found then create new one and return
+ *   false which mean terminate the program
+ *   See also: main.cpp
+ *
+ */
 BotConfigStructData LoadBotConfig() {
+  namespace fs = std::filesystem;
 
-    namespace fs = std::filesystem;
+  BotConfigStructData _config;
 
-    BotConfigStructData _config;
+  fs::create_directories(userPath);
+  fs::create_directories(serverPath);
+  fs::create_directories(guildPath);
 
-    fs::create_directories(userPath);
-    fs::create_directories(serverPath);
-    fs::create_directories(guildPath);
+  std::ifstream file(clientPath);
 
-    std::ifstream file(clientPath);
+  if (!file) {
+    std::cout << "eror membaca file";
 
-    if (!file) {
-        std::cout << "eror membaca file";
-
-        _config.valid = false;
-        return _config;
-    }
-
-    nlohmann::json file_json_data;
-
-    if (file) {
-
-        try {
-            file >> file_json_data;
-        } catch (const nlohmann::json::parse_error& e) {
-            std::cout << "eror parse config.json: " << e.what() << '\n';
-            _config.valid = false;
-            return _config;
-        }
-
-        std::cout << "[INFO] Reading bot config..." <<std::endl;
-
-        /// --- BOT -----------------------------------------
-
-        if (file_json_data.contains("bot")) {
-            const auto& bot = file_json_data["bot"];
-            _config.owner_id          = bot.value("owner_id", "");
-            _config.bot_token         = bot.value("token", "");
-            _config.version           = bot.value("version", "");
-            //_config.log_enabled       = bot.value("log_enabled", false);
-            //_config.status_channel_id = bot.value("status_channel_id", "");
-        }
-
-        /// --- BOT -----------------------------------------
-
-        if (file_json_data.contains("ai")) {
-            const auto& ai = file_json_data["ai"];
-            _config.is_chat_enabled    = ai.value("enabled", false);
-            _config.ai_token        = ai.value("token", "");
-            //_config.ai.active_provider = ai.value("active_provider", "");
-            //_config.ai.active_model    = ai.value("active_model", "");
-
-            /*
-
-            if (ai.contains("providers") && ai["providers"].contains(_config.ai.active_provider)) {
-                const auto& provider = ai["providers"][_config.ai.active_provider];
-                _config.ai.base_url = provider.value("base_url", "");
-
-                if (provider.contains("models")) {
-                    for (const auto& [alias, model_json] : provider["models"].items()) {
-                        _config.ai.models[alias] = ParseModel(model_json);
-                    }
-                }
-            }
-
-            // memory & history
-            if (ai.contains("memory")) {
-                _config.ai.memory_max_items = ai["memory"].value("max_items", 20);
-                _config.ai.memory_dedup     = ai["memory"].value("dedup_enabled", true);
-            }
-            if (ai.contains("history")) {
-                _config.ai.history_max_items = ai["history"].value("max_items", 10);
-            }
-
-            */
-        }
-
-        /// --- Feature -----------------------------------------
-            if (file_json_data.contains("features")) {
-                const auto& f = file_json_data["features"];
-                _config.is_chat_enabled        = f.value("msg_chatbot", false);
-                _config.is_commands_enabled    = f.value("slashcommand", false);
-                _config.is_autorole_enabled    = f.value("autorole", false);
-                _config.is_cencus_enabled      = f.value("census", false);
-            }
-
-            _config.valid = !_config.bot_token.empty();
-
-
-
-
-    }
+    _config.valid = false;
     return _config;
+  }
+
+  nlohmann::json file_json_data;
+
+  if (file) {
+    try {
+      file >> file_json_data;
+    } catch (const nlohmann::json::parse_error& e) {
+      std::cout << "eror parse config.json: " << e.what() << '\n';
+      _config.valid = false;
+      return _config;
+    }
+
+    std::cout << "[INFO] Reading bot config..." << std::endl;
+
+    /// --- BOT -----------------------------------------
+
+    if (file_json_data.contains("bot")) {
+      const auto& bot = file_json_data["bot"];
+      _config.owner_id = bot.value("owner_id", "");
+      _config.bot_token = bot.value("token", "");
+      _config.version = bot.value("version", "");
+      //_config.log_enabled       = bot.value("log_enabled", false);
+      //_config.status_channel_id = bot.value("status_channel_id", "");
+    }
+
+    /// --- BOT -----------------------------------------
+
+    if (file_json_data.contains("ai")) {
+      const auto& ai = file_json_data["ai"];
+      _config.is_chat_enabled = ai.value("enabled", false);
+      _config.ai_token = ai.value("token", "");
+      //_config.ai.active_provider = ai.value("active_provider", "");
+      //_config.ai.active_model    = ai.value("active_model", "");
+
+      /*
+
+      if (ai.contains("providers") && ai["providers"].contains(_config.ai.active_provider)) {
+          const auto& provider = ai["providers"][_config.ai.active_provider];
+          _config.ai.base_url = provider.value("base_url", "");
+
+          if (provider.contains("models")) {
+              for (const auto& [alias, model_json] : provider["models"].items()) {
+                  _config.ai.models[alias] = ParseModel(model_json);
+              }
+          }
+      }
+
+      // memory & history
+      if (ai.contains("memory")) {
+          _config.ai.memory_max_items = ai["memory"].value("max_items", 20);
+          _config.ai.memory_dedup     = ai["memory"].value("dedup_enabled", true);
+      }
+      if (ai.contains("history")) {
+          _config.ai.history_max_items = ai["history"].value("max_items", 10);
+      }
+
+      */
+    }
+
+    /// --- Feature -----------------------------------------
+    if (file_json_data.contains("features")) {
+      const auto& f = file_json_data["features"];
+      _config.is_chat_enabled = f.value("msg_chatbot", false);
+      _config.is_commands_enabled = f.value("slashcommand", false);
+      _config.is_autorole_enabled = f.value("autorole", false);
+      _config.is_cencus_enabled = f.value("census", false);
+    }
+
+    _config.valid = !_config.bot_token.empty();
+  }
+  return _config;
 }
 
 /**
@@ -133,30 +127,28 @@ BotConfigStructData LoadBotConfig() {
  */
 
 std::string UserReadMemory(const std::string id) {
+  std::string path = userPath + id + ".json";
+  std::string memory;
 
-    std::string path = userPath + id + ".json";
-    std::string memory;
+  std::ifstream file(path);
+  if (file) {
+    if (isLog) std::cout << "[INFO] Reading user memory for: " << id << std::endl;
 
-    std::ifstream file(path);
-    if (file) {
-        if (isLog) std::cout << "[INFO] Reading user memory for: "<< id <<std::endl;
+    nlohmann::json fileJson;
+    file >> fileJson;
+    memory = fileJson.value("memory", "");
+  } else {
+    if (isLog) std::cout << "[INFO] Creating user memory for: " << id << std::endl;
+    nlohmann::json filejson;
+    filejson["memory"] = "";
 
-        nlohmann::json fileJson;
-        file >> fileJson;
-        memory = fileJson.value("memory", "");
-    }
-    else {
-        if (isLog) std::cout << "[INFO] Creating user memory for: "<< id << std::endl;
-        nlohmann::json filejson;
-        filejson["memory"] = "";
+    std::ofstream out(path);
+    out << filejson.dump(4);
 
-        std::ofstream out(path);
-        out << filejson.dump(4);
+    memory = "";
+  }
 
-        memory = "";
-    }
-
-    return memory;
+  return memory;
 }
 
 /**
@@ -170,30 +162,26 @@ std::string UserReadMemory(const std::string id) {
  *
  */
 
-void UserUpdateMemory(const std::string& id,
-                              const std::string& memory) {
+void UserUpdateMemory(const std::string& id, const std::string& memory) {
+  std::string path = userPath + id + ".json";
 
-    std::string path = userPath + id + ".json";
+  std::ifstream file(path);
 
-    std::ifstream file(path);
+  nlohmann::json filejson;
 
-    nlohmann::json filejson;
+  if (file.is_open()) {
+    file >> filejson;
+    file.close();
+  } else {
+    if (isLog) std::cout << "[ERROR] no user memory found for: " << id << std::endl;
+    return;
+  }
 
-    if (file.is_open()) {
-        file >> filejson;
-        file.close();
-    }
-    else {
-        if (isLog) std::cout << "[ERROR] no user memory found for: " << id << std::endl;
-        return;
-    }
+  filejson["memory"] = memory;
 
-    filejson["memory"] = memory;
-
-    std::ofstream out(path);
-    out << filejson.dump(4);
-    out.close();
-
+  std::ofstream out(path);
+  out << filejson.dump(4);
+  out.close();
 }
 
 /**
@@ -208,27 +196,26 @@ void UserUpdateMemory(const std::string& id,
  */
 
 std::vector<std::string> ServerReadMemory(const std::string id) {
+  std::string path = serverPath + id + ".txt";
+  std::vector<std::string> history;
 
-    std::string path = serverPath + id + ".txt";
-    std::vector<std::string> history;
-
-    std::ifstream file(path);
-    if (file) {
-        if (isLog) std::cout << "[INFO] Reading server history for: " << id << std::endl;
-        std::string line;
-        while (std::getline(file, line)) {
-            if (!line.empty()) {
-                history.push_back(line);
-            }
-        }
-    } else {
-        if (isLog) std::cout << "[INFO] Creating server history for: " << id << std::endl;
-        std::ofstream out(path);
-        history.push_back("---End of History---");
-        // file baru -> kosong
+  std::ifstream file(path);
+  if (file) {
+    if (isLog) std::cout << "[INFO] Reading server history for: " << id << std::endl;
+    std::string line;
+    while (std::getline(file, line)) {
+      if (!line.empty()) {
+        history.push_back(line);
+      }
     }
+  } else {
+    if (isLog) std::cout << "[INFO] Creating server history for: " << id << std::endl;
+    std::ofstream out(path);
+    history.push_back("---End of History---");
+    // file baru -> kosong
+  }
 
-    return history;
+  return history;
 }
 
 /**
@@ -242,13 +229,13 @@ std::vector<std::string> ServerReadMemory(const std::string id) {
  */
 
 void ServerUpdateHistory(const std::string& id, const std::vector<std::string>& history) {
-    std::string path = serverPath + id + ".txt";
-    std::ofstream out(path);
-    if (out) {
-        for (const auto& line : history) {
-            out << line << "\n";
-        }
+  std::string path = serverPath + id + ".txt";
+  std::ofstream out(path);
+  if (out) {
+    for (const auto& line : history) {
+      out << line << "\n";
     }
+  }
 }
 
 /**
@@ -264,59 +251,53 @@ void ServerUpdateHistory(const std::string& id, const std::vector<std::string>& 
  */
 
 std::vector<std::string> GuildGetList() {
-    std::vector<std::string> guildList;
+  std::vector<std::string> guildList;
 
-    for (const auto& entry : std::filesystem::directory_iterator(guildPath)) {
-        if (entry.is_regular_file() && entry.path().extension() == ".json") {
-            guildList.push_back(entry.path().stem().string());
-
-        }
+  for (const auto& entry : std::filesystem::directory_iterator(guildPath)) {
+    if (entry.is_regular_file() && entry.path().extension() == ".json") {
+      guildList.push_back(entry.path().stem().string());
     }
+  }
 
-    return guildList;
+  return guildList;
 }
 
-
 bool GuildCreateConfig(const dpp::guild_create_t& event) {
+  dpp::snowflake id = event.created.id;
+  std::string idstr = std::to_string(id);
+  std::string name = event.created.name;
+  std::string path = guildPath + idstr + ".json";
 
-    dpp::snowflake id = event.created.id;
-    std::string idstr = std::to_string(id);
-    std::string name = event.created.name;
-    std::string path = guildPath + idstr + ".json";
+  std::ifstream file(path);
+  if (file.good()) {
+    if (isLog) std::cout << "[ + ] " << name << " is ready\n";
+    return false;
+  } else {
+    std::string owner = std::to_string(static_cast<uint64_t>(event.created.owner_id));
 
-    std::ifstream file(path);
-    if(file.good()) {
-        if (isLog) std::cout << "[ + ] " << name << " is ready\n";
-        return false;
-    }
-    else {
+    nlohmann::json filejson;
 
-        std::string owner = std::to_string(static_cast<uint64_t>(event.created.owner_id));
+    filejson["Name"] = name;
+    filejson["ID"] = idstr;
+    filejson["ownerID"] = owner;
 
-        nlohmann::json filejson;
+    filejson["autoRoleEnabled"] = false;
+    filejson["autoRoleName"] = "";
+    filejson["autoRoleID"] = "0";
 
-        filejson["Name"] = name;
-        filejson["ID"] = idstr;
-        filejson["ownerID"] = owner;
+    filejson["memberCountChannel1"] = "0";
+    filejson["memberCountChannel2"] = "0";
+    filejson["memberCountChannel3"] = "0";
 
-        filejson["autoRoleEnabled"] = false;
-        filejson["autoRoleName"] = "";
-        filejson["autoRoleID"] = "0";
+    filejson["loggerChannel"] = "0";
 
-        filejson["memberCountChannel1"] = "0";
-        filejson["memberCountChannel2"] = "0";
-        filejson["memberCountChannel3"] = "0";
+    std::ofstream file(path);
+    file << filejson.dump(4);
 
-        filejson["loggerChannel"] = "0";
+    if (isLog) std::cout << "[ + ] Creating config: " << id << std::endl;
 
-
-        std::ofstream file(path);
-        file << filejson.dump(4);
-
-        if (isLog) std::cout << "[ + ] Creating config: " << id << std::endl;
-
-        return true;
-    }
+    return true;
+  }
 }
 
 /**
@@ -331,88 +312,74 @@ bool GuildCreateConfig(const dpp::guild_create_t& event) {
  *
  */
 
-void GuildSaveAutoRole(const std::string& guild_id,
-                               const bool& autorole,
-                               const dpp::snowflake& role_id) {
+void GuildSaveAutoRole(const std::string& guild_id, const bool& autorole, const dpp::snowflake& role_id) {
+  std::string path = guildPath + guild_id + ".json";
 
-    std::string path = guildPath + guild_id + ".json";
+  std::ifstream file(path);
 
+  nlohmann::json filejson;
 
-    std::ifstream file(path);
+  if (file.is_open()) {
+    file >> filejson;
+    file.close();
+  } else {
+    if (isLog) std::cout << "[ERROR] no guild config file found for: " << guild_id << std::endl;
+    return;
+  }
 
-    nlohmann::json filejson;
+  std::string role_id_str = std::to_string(role_id);
+  std::string role_name = "<@" + role_id_str + ">";
 
-    if (file.is_open()) {
-        file >> filejson;
-        file.close();
-    }
-    else {
-        if (isLog) std::cout << "[ERROR] no guild config file found for: " << guild_id << std::endl;
-        return;
-    }
+  filejson["autoRoleEnabled"] = autorole;
+  filejson["autoRoleID"] = role_id_str;
+  filejson["autoRoleName"] = role_name;
 
-    std::string role_id_str = std::to_string(role_id);
-    std::string role_name = "<@" + role_id_str + ">";
-
-    filejson["autoRoleEnabled"] = autorole;
-    filejson["autoRoleID"] = role_id_str;
-    filejson["autoRoleName"] = role_name;
-
-    std::ofstream out(path);
-    out << filejson.dump(4);
-    out.close();
-
+  std::ofstream out(path);
+  out << filejson.dump(4);
+  out.close();
 }
 
-
 void GuildMemberCount(const std::string& guild_id, const short& pil, const dpp::snowflake& channel_id) {
+  std::string path = guildPath + guild_id + ".json";
 
-    std::string path = guildPath + guild_id + ".json";
+  if (isLog)
+    std::cout << "[Debug]: parameter value...\n"
+              << "\tguild_id: " << guild_id << "\n\tpil: " << pil << "\n\tchannel_id: " << channel_id << std::endl;
 
-    if (isLog) std::cout << "[Debug]: parameter value...\n" << "\tguild_id: " << guild_id << "\n\tpil: " << pil << "\n\tchannel_id: " << channel_id << std::endl;
+  std::ifstream file(path);
 
-    std::ifstream file(path);
+  nlohmann::json fileJson;
 
-    nlohmann::json fileJson;
+  if (file.is_open()) {
+    file >> fileJson;
+    file.close();
+  } else {
+    if (isLog) std::cout << "[ERROR] no guild config file found for: " << guild_id << std::endl;
+    return;
+  }
 
-    if (file.is_open()) {
-        file >> fileJson;
-        file.close();
-    }
-    else {
-        if (isLog) std::cout << "[ERROR] no guild config file found for: " << guild_id << std::endl;
-        return;
-    }
+  // fileJson["memberCount"] = 0; // probably gonna delete this
+  // fileJson["memberCountEnabled"] = true; // and this
 
+  if (pil == 1) {
+    fileJson["memberCountChannel1"] = std::to_string(channel_id);
+  } else if (pil == 2) {
+    fileJson["memberCountChannel2"] = std::to_string(channel_id);
+  } else if (pil == 3) {
+    fileJson["memberCountChannel3"] = std::to_string(channel_id);
+  } else if (pil == 4) {
+    fileJson["memberCountChannel1"] = "0";
+  } else if (pil == 5) {
+    fileJson["memberCountChannel2"] = "0";
+  } else if (pil == 6) {
+    fileJson["memberCountChannel3"] = "0";
+  }
 
+  std::ofstream out(path);
+  out << fileJson.dump(4);
+  out.close();
 
-    //fileJson["memberCount"] = 0; // probably gonna delete this
-    //fileJson["memberCountEnabled"] = true; // and this
-
-    if (pil == 1) {
-        fileJson["memberCountChannel1"] = std::to_string(channel_id);
-    }
-    else if (pil == 2) {
-        fileJson["memberCountChannel2"] = std::to_string(channel_id);
-    }
-    else if (pil == 3) {
-        fileJson["memberCountChannel3"] = std::to_string(channel_id);
-    }
-    else if (pil == 4) {
-        fileJson["memberCountChannel1"] = "0";
-    }
-    else if (pil == 5) {
-        fileJson["memberCountChannel2"] = "0";
-    }
-    else if (pil == 6) {
-        fileJson["memberCountChannel3"] = "0";
-    }
-
-    std::ofstream out(path);
-    out << fileJson.dump(4);
-    out.close();
-
-    if (isLog) std::cout << "[Debug]: data saved" << std::endl;
+  if (isLog) std::cout << "[Debug]: data saved" << std::endl;
 }
 /*
 GC guildLoadConfig(const std::string& guild_id) {
@@ -508,4 +475,4 @@ void SyncGuildConfig(dpp::cluster& bot, const std::string& guild_id, const dpp::
     out.close();
 }
 */
-}
+}  // namespace config

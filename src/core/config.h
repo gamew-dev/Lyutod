@@ -21,68 +21,52 @@
 
 #include "shared/common.h"
 
-#include <string> // std::string
-#include <vector> // std::vector
-
+#include <string>  // std::string
+#include <vector>  // std::vector
 
 namespace dpp {
-    class cluster;
-    struct guild_create_t;
-}
+class cluster;
+struct guild_create_t;
+}  // namespace dpp
 
+namespace config {
 
-namespace config
-{
+inline bool isLog = false;
 
-    inline bool isLog = false;
+/// File/directory path
+inline std::string clientPath = "data/client/config.json", userPath = "data/ai/user/", serverPath = "data/ai/server/",
+                   guildPath = "data/guild/";
 
-    /// File/directory path
-    inline std::string clientPath = "data/client/config.json"  ,
-                userPath   = "data/ai/user/"            ,
-                serverPath = "data/ai/server/"          ,
-                guildPath  = "data/guild/"              ;
+/// Bot config
+BotConfigStructData LoadBotConfig();
 
+/// User chatbot memory
+void UserUpdateMemory(const std::string& id, const std::string& memory);
+std::string UserReadMemory(const std::string id);
 
-    /// Bot config
-    BotConfigStructData LoadBotConfig();
+/// Server chatbot history
+void ServerUpdateHistory(const std::string& id, const std::vector<std::string>& history);
+std::vector<std::string> ServerReadMemory(const std::string id);
 
-    /// User chatbot memory
-    void UserUpdateMemory(const std::string& id,
-                                 const std::string& memory);
-    std::string UserReadMemory(const std::string id);
+/// Server config
+std::vector<std::string> GuildGetList();
 
-    /// Server chatbot history
-    void ServerUpdateHistory(const std::string& id,
-                                    const std::vector<std::string>& history);
-    std::vector<std::string> ServerReadMemory(const std::string id);
+bool GuildCreateConfig(const dpp::guild_create_t& event);
 
-    /// Server config
-    std::vector<std::string> GuildGetList();
+void GuildRemoveConfig(const std::string& guild_id);
 
-    bool GuildCreateConfig(const dpp::guild_create_t& event);
+void GuildSaveAutoRole(const std::string& guild_id, const bool& autorole, const u_int64_t& role_id);
 
-    void GuildRemoveConfig(const std::string& guild_id);
+void GuildMemberCount(const std::string& guild_id, const short& pil, const u_int64_t& channel_id);
 
-    void GuildSaveAutoRole(const std::string& guild_id,
-                           const bool&        autorole,
-                           const u_int64_t& role_id);
+/// Server sync guild
+//  sync database with server
+void SyncGuildConfig(dpp::cluster& bot, const std::string& guild_id, const u_int64_t& channel_id = 0);
 
-    void GuildMemberCount (const std::string& guild_id,
-                           const short& pil,
-                           const u_int64_t& channel_id);
+/// Server config getter
+//  i need to find an other way
+//  TODO: develop better implementation
+// GC guildLoadConfig(const std::string& guild_id);
+}  // namespace config
 
-
-
-    /// Server sync guild
-    //  sync database with server
-    void SyncGuildConfig(dpp::cluster& bot,
-                        const std::string& guild_id,
-                        const u_int64_t& channel_id = 0);
-
-    /// Server config getter
-    //  i need to find an other way
-    //  TODO: develop better implementation
-     //GC guildLoadConfig(const std::string& guild_id);
-}
-
-#endif // CONFIG_H
+#endif  // CONFIG_H

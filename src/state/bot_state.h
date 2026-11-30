@@ -3,13 +3,10 @@
 
 #include "shared/common.h"
 
-#include <chrono> // time_t
-#include <string> // string
+#include <chrono>  // time_t
+#include <string>  // string
 
-
-
-class BotSessionState
-{
+class BotSessionState {
 public:
   BotSessionState(const BotConfigStructData& config);
 
@@ -27,13 +24,12 @@ public:
   const PresenceData& GetPresence() const;
 
 private:
-  std::vector <PresenceData> presence;
+  std::vector<PresenceData> presence;
 
   BotConfigStructData config_;
-
 };
 
-#endif // BOT_STATE_H
+#endif  // BOT_STATE_H
 
 // why the hell did i write this bot using c++
 // aaaaaarrghh

@@ -7,11 +7,11 @@ namespace commands {
 
 class GuildCommand : public ICommand {
 public:
-    std::string GetName() const override { return "guild"; }
-    dpp::slashcommand GetDefinition(dpp::snowflake bot_id) const override;
-    void Execute(const CommandContext& ctx) override;
+  std::string GetName() const override { return "guild"; }
+  dpp::slashcommand GetDefinition(dpp::snowflake bot_id) const override;
+  void Execute(const CommandContext& ctx) override;
 };
 
-} // namespace commands
+}  // namespace commands
 
-#endif // COMMAND_GUILD_H
+#endif  // COMMAND_GUILD_H

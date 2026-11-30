@@ -12,19 +12,19 @@ namespace commands {
 
 /**
  * @brief Context data passed to every slash command execution.
- * 
+ *
  * Provides unified access to DPP cluster, slash command event,
  * and bot state managers without tight coupling.
  */
 struct CommandContext {
-    dpp::cluster& bot;
-    const dpp::slashcommand_t& event;
-    BotSessionState& bot_state;
-    ServerSessionState& server_state;
-    UserSessionState& user_state;
-    ButtonSessionState& button_state;
+  dpp::cluster& bot;
+  const dpp::slashcommand_t& event;
+  BotSessionState& bot_state;
+  ServerSessionState& server_state;
+  UserSessionState& user_state;
+  ButtonSessionState& button_state;
 };
 
-} // namespace commands
+}  // namespace commands
 
-#endif // COMMAND_CONTEXT_H
+#endif  // COMMAND_CONTEXT_H

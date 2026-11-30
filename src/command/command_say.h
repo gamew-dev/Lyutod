@@ -7,11 +7,11 @@ namespace commands {
 
 class SayCommand : public ICommand {
 public:
-    std::string GetName() const override { return "say"; }
-    dpp::slashcommand GetDefinition(dpp::snowflake bot_id) const override;
-    void Execute(const CommandContext& ctx) override;
+  std::string GetName() const override { return "say"; }
+  dpp::slashcommand GetDefinition(dpp::snowflake bot_id) const override;
+  void Execute(const CommandContext& ctx) override;
 };
 
-} // namespace commands
+}  // namespace commands
 
-#endif // COMMAND_SAY_H
+#endif  // COMMAND_SAY_H

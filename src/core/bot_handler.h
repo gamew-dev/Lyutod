@@ -29,7 +29,7 @@ struct guild_member_add_t;
 struct guild_member_remove_t;
 struct guild_create_t;
 
-}
+}  // namespace dpp
 
 class BotSessionState;
 class ButtonSessionState;
@@ -37,45 +37,37 @@ class ServerSessionState;
 class UserSessionState;
 
 struct BotStartupOptions {
-    dpp::snowflake clean_guild_id = 0;
-    dpp::snowflake dev_guild_id = 0;
-    bool clean_global = false;
-    bool no_register = false;
-    bool exit_after_sync = false;
+  dpp::snowflake clean_guild_id = 0;
+  dpp::snowflake dev_guild_id = 0;
+  bool clean_global = false;
+  bool no_register = false;
+  bool exit_after_sync = false;
 };
 
-class BotHandler
-{
-    public:
+class BotHandler {
+public:
+  /// ctor
+  BotHandler(BotSessionState& bot_state, ButtonSessionState& button_state, ServerSessionState& server_state,
+             UserSessionState& user_state, const BotStartupOptions& options = {});
 
-    /// ctor
-    BotHandler(BotSessionState& bot_state,
-               ButtonSessionState& button_state,
-               ServerSessionState& server_state,
-               UserSessionState& user_state,
-               const BotStartupOptions& options = {});
+  void OnReady(dpp::cluster& bot, const dpp::ready_t& event);
+  void OnLog(dpp::cluster& bot, const dpp::log_t& event);
+  void OnMessageCreate(dpp::cluster& bot, const dpp::message_create_t& event);
+  void OnSlashCommand(dpp::cluster& bot, const dpp::slashcommand_t& event);
+  void OnButtonClick(dpp::cluster& bot, const dpp::button_click_t& event);
+  void OnGuildMemberAdd(dpp::cluster& bot, const dpp::guild_member_add_t& event);
+  void OnGuildMemberRemove(dpp::cluster& bot, const dpp::guild_member_remove_t& event);
+  void OnGuildCreate(dpp::cluster& bot, const dpp::guild_create_t& event);
+  void OnTimer();
 
-    void OnReady(dpp::cluster& bot, const dpp::ready_t& event);
-    void OnLog(dpp::cluster& bot, const dpp::log_t& event);
-    void OnMessageCreate(dpp::cluster& bot, const dpp::message_create_t& event);
-    void OnSlashCommand(dpp::cluster& bot, const dpp::slashcommand_t& event);
-    void OnButtonClick(dpp::cluster& bot, const dpp::button_click_t& event);
-    void OnGuildMemberAdd(dpp::cluster& bot, const dpp::guild_member_add_t& event);
-    void OnGuildMemberRemove(dpp::cluster& bot, const dpp::guild_member_remove_t& event);
-    void OnGuildCreate(dpp::cluster& bot, const dpp::guild_create_t& event);
-    void OnTimer();
+private:
+  BotSessionState& bot_state_;
+  ButtonSessionState& button_state_;
+  ServerSessionState& server_state_;
+  UserSessionState& user_state_;
 
-
-    private:
-
-    BotSessionState& bot_state_;
-    ButtonSessionState& button_state_;
-    ServerSessionState& server_state_;
-    UserSessionState& user_state_;
-
-    BotStartupOptions options_;
-    commands::CommandManager command_manager_;
-
+  BotStartupOptions options_;
+  commands::CommandManager command_manager_;
 };
 
-#endif // BOTHANDLER_H
+#endif  // BOTHANDLER_H
