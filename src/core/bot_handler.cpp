@@ -11,7 +11,6 @@
 #include "bot_handler.h"
 
 #include "utils.h"
-#include "../command/base_commands.h"
 #include "../services/responses_chat.h"
 #include "../services/responses_ai.h"
 
@@ -36,7 +35,9 @@ BotHandler::BotHandler(
     button_state_(button_state),
     server_state_(server_state),
     user_state_(user_state)
-{}
+{
+    command_manager_.RegisterDefaultCommands();
+}
 
 
 /**
@@ -1107,17 +1108,9 @@ void BotHandler::handleLog(const std::string& line) {
 void BotHandler::OnReady(dpp::cluster& bot, const dpp::ready_t& event) {
     (void)event;
 
-    //if (bot_state::is_logging) std::cout << "\e[0;33m"<<"[INFO]" << "\e[0m" << " Starting bot..." << std::endl;
-
-    // Registering slash command
-    // keep in mind as far as now, this code is still testing
-    // and some of the code is still hardcoded including this one
-
-    //1349036976627777557
-    //1270735247922692177
-
-    //handler.preRegSlash(bot, 1270735247922692177);
-    ///handler.preDelSlash(bot, 1349036976627777557);
+    if (dpp::run_once<struct register_bot_commands>()) {
+        command_manager_.RegisterToDiscord(bot);
+    }
 
     // First time startup resence setting
     bot.set_presence(dpp::presence(dpp::ps_online  , dpp::at_custom   , "Im alive!"));
@@ -1183,38 +1176,8 @@ void BotHandler::OnMessageCreate(dpp::cluster& bot, const dpp::message_create_t&
 }
 
 void BotHandler::OnSlashCommand(dpp::cluster& bot, const dpp::slashcommand_t& event) {
-    std::string command = event.command.get_command_name();
-
-
-    if (command == "bot") {
-        commands::command_bot(bot_state_.start_time_, bot, event);
-    }
-
-    else if (command == "server") {
-        //commands::command_server(bot, event);
-    }
-
-    else if (command == "say") {
-        commands::command_say(bot, event);
-    }
-
-    else if (command == "autorole") {
-        //commands::command_autorole(bot, event);
-    }
-
-    else if (command == "user") {
-        //commands::command_user(bot, event);
-    }
-
-    else if (command == "sensus") {
-        //commands::command_census(bot, event);
-    }
-
-    else if (command == "guild") {
-        //commands::command_guild(bot, event);
-    }
-
-    else if (command == "chatbot") {
-        //commands::command_chatbot(bot, event);
+    commands::CommandContext ctx{bot, event, bot_state_, server_state_, user_state_, button_state_};
+    if (!command_manager_.Route(ctx)) {
+        event.reply(dpp::message("Perintah tidak dikenali.").set_flags(dpp::m_ephemeral));
     }
 }

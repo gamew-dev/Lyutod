@@ -1,16 +1,24 @@
-#include "base_commands.h"
-#include <dpp/dpp.h>
+#include "command_say.h"
 
-void commands::command_say( dpp::cluster& bot, const dpp::slashcommand_t& event) {
+namespace commands {
 
-    std::string pesan = std::get<std::string>(event.get_parameter("pesan"));
-    dpp::snowflake channel_id = std::get<dpp::snowflake>(event.get_parameter("channel"));
+dpp::slashcommand SayCommand::GetDefinition(dpp::snowflake bot_id) const {
+    dpp::slashcommand cmd("say", "Bot says icixiwir echo", bot_id);
+    cmd.add_option(dpp::command_option(dpp::co_string, "pesan", "Pesan yang akan dikirim", true))
+       .add_option(dpp::command_option(dpp::co_channel, "channel", "Channel tujuan", true));
+    return cmd;
+}
 
-    bot.message_create(dpp::message(channel_id, pesan).set_allowed_mentions(true,false,false,true));
+void SayCommand::Execute(const CommandContext& ctx) {
+    std::string pesan = std::get<std::string>(ctx.event.get_parameter("pesan"));
+    dpp::snowflake channel_id = std::get<dpp::snowflake>(ctx.event.get_parameter("channel"));
 
-    event.reply(
-        dpp::message("don, cona cek <#" + std::to_string(channel_id) + ">.")
+    ctx.bot.message_create(dpp::message(channel_id, pesan).set_allowed_mentions(true, false, false, true));
+
+    ctx.event.reply(
+        dpp::message("don, coba cek <#" + std::to_string(channel_id) + ">.")
         .set_flags(dpp::m_ephemeral)
     );
-
 }
+
+} // namespace commands

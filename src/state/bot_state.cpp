@@ -35,6 +35,10 @@ const std::string& BotSessionState::GetOwnerID() const {
     return config_.owner_id;
 }
 
+const std::string& BotSessionState::GetBotVersion() const {
+    return config_.version;
+}
+
 const PresenceData& BotSessionState::GetPresence() const {
     std::random_device rd;
     std::mt19937 gen(rd());

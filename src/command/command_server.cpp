@@ -1,78 +1,73 @@
-#include "base_commands.h"
-#include <dpp/dpp.h>
+#include "command_server.h"
 
-void commands::command_server(dpp::cluster& bot, const dpp::slashcommand_t& event) {
-    (void)bot;
-    dpp::command_interaction cmd_data = event.command.get_command_interaction();
+namespace commands {
 
-    /// Check
+dpp::slashcommand ServerCommand::GetDefinition(dpp::snowflake bot_id) const {
+    dpp::slashcommand cmd("server", "Command umum untuk server", bot_id);
+    cmd.add_option(dpp::command_option(dpp::co_sub_command, "info", "Informasi server ini"))
+       .add_option(dpp::command_option(dpp::co_sub_command, "icon", "Gambar icon server ini"));
+    return cmd;
+}
+
+void ServerCommand::Execute(const CommandContext& ctx) {
+    auto cmd_data = ctx.event.command.get_command_interaction();
     if (cmd_data.options.empty()) {
-        event.edit_response("pilih subcommandny");
+        ctx.event.reply(dpp::message("Pilih sub-perintah server!").set_flags(dpp::m_ephemeral));
         return;
     }
 
-    /// getter sub command option (set, edit, remove)
-    //  and global variable for guild config, id etc
-    auto subcommand = cmd_data.options[0];
+    const std::string& subcommand = cmd_data.options[0].name;
 
-    if (subcommand.name == "info") {
-        std::string owner = dpp::user().get_mention(event.command.get_guild().owner_id);
-        std::string id = std::to_string(event.command.guild_id);
-
-        uint64_t timestamp = static_cast<uint64_t>(event.command.get_guild().get_creation_time());
-        std::string created = "<t:" + std::to_string(timestamp) + "> " + "<t:" + std::to_string(timestamp) + ":R>";
-
-        dpp::embed status = dpp::embed()
-            .set_color(dpp::colors::antique_bronze)
-            .set_title(event.command.get_guild().name)
-            //.set_url("https://discord.gg/ntStxHH9gS")
-            //.set_author("Server Invite", "https://discord.gg/ntStxHH9gS", event.command.get_guild().icon)
-            //.set_thumbnail(event.command.get_guild().icon)
-            .set_description(event.command.get_guild().description)
-
-            .add_field(
-                "Server Owner",
-                owner,
-                true
-            )
-
-            .add_field(
-                "Server ID",
-                id,
-                true
-            )
-
-
-            .add_field(
-                "Member",
-                std::to_string(event.command.get_guild().member_count)
-            )
-
-            .add_field(
-                "Created",
-                created
-            )
-
-            .set_footer(
-                dpp::embed_footer()
-                .set_text("Lyudya bot")
-                .set_icon("https://cdn.discordapp.com/attachments/1270735248472277004/1370083495313145916/42802-givelove.png?ex=681e3530&is=681ce3b0&hm=dde61ba938af5ce6e8934dfd54b023570c983a1bfdb944d56adcaa2c838d6595&")
-            )
-
-            .set_timestamp(time(0));
-
-
-            dpp::message msg(event.command.channel_id, status);
-
-
-            event.reply(msg);
+    if (subcommand == "info") {
+        HandleInfo(ctx);
+    } else if (subcommand == "icon") {
+        HandleIcon(ctx);
+    } else {
+        ctx.event.reply(dpp::message("Sub-perintah tidak dikenali.").set_flags(dpp::m_ephemeral));
     }
-
-    else if (subcommand.name == "icon") {
-
-        event.reply("hmh, wip malas");
-    }
-
-
-
 }
+
+void ServerCommand::HandleInfo(const CommandContext& ctx) {
+    auto guild = ctx.event.command.get_guild();
+    std::string owner = dpp::user().get_mention(guild.owner_id);
+    std::string id = std::to_string(ctx.event.command.guild_id);
+
+    uint64_t timestamp = static_cast<uint64_t>(guild.get_creation_time());
+    std::string created = "<t:" + std::to_string(timestamp) + "> <t:" + std::to_string(timestamp) + ":R>";
+
+    dpp::embed status = dpp::embed()
+        .set_color(dpp::colors::antique_bronze)
+        .set_title(guild.name)
+        .set_description(guild.description)
+        .add_field("Server Owner", owner, true)
+        .add_field("Server ID", id, true)
+        .add_field("Member", std::to_string(guild.member_count))
+        .add_field("Created", created)
+        .set_footer(
+            dpp::embed_footer()
+            .set_text("Lyudya bot")
+            .set_icon("https://cdn.discordapp.com/attachments/1270735248472277004/1370083495313145916/42802-givelove.png")
+        )
+        .set_timestamp(time(nullptr));
+
+    dpp::message msg(ctx.event.command.channel_id, status);
+    ctx.event.reply(msg);
+}
+
+void ServerCommand::HandleIcon(const CommandContext& ctx) {
+    auto guild = ctx.event.command.get_guild();
+    std::string icon_url = guild.get_icon_url();
+    if (icon_url.empty()) {
+        ctx.event.reply("Server ini tidak memiliki icon kustom.");
+        return;
+    }
+
+    dpp::embed embed = dpp::embed()
+        .set_color(dpp::colors::antique_bronze)
+        .set_title("Icon Server: " + guild.name)
+        .set_image(icon_url);
+
+    ctx.event.reply(dpp::message(ctx.event.command.channel_id, embed));
+}
+
+} // namespace commands

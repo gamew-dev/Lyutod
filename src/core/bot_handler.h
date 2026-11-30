@@ -15,6 +15,7 @@
 #define BOTHANDLER_H
 
 #include <cstdint>
+#include "../command/command_manager.h"
 
 namespace dpp {
 
@@ -62,6 +63,8 @@ class BotHandler
     ButtonSessionState& button_state_;
     ServerSessionState& server_state_;
     UserSessionState& user_state_;
+
+    commands::CommandManager command_manager_;
 
 };
 

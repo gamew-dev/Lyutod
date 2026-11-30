@@ -1,55 +1,29 @@
-#include "base_commands.h"
-#include <dpp/dpp.h>
-/*
+#include "command_guild.h"
 
-void commands::command_guild(dpp::cluster& bot, const dpp::slashcommand_t& event) {
+namespace commands {
 
-    dpp::command_interaction cmd_data = event.command.get_command_interaction();
-
-    /// Check
-    if (cmd_data.options.empty()) {
-        event.edit_response("pilih subcommandny");
-        return;
-    }
-
-    std::string guild_id_str = std::to_string(event.command.guild_id);
-    std::string channel_id_str = std::to_string(event.command.channel_id);
-
-    /// getter sub command option (set, edit, remove)
-    //  and global variable for guild config, id etc
-    auto subcommand = cmd_data.options[0];
-
-    if (subcommand.name == "sync") {
-
-
-        //event.reply("membuka database server/guild...");
-
-        Config::syncGuildConfig(bot, guild_id_str, channel_id_str);
-    }
-
-
-    else if (subcommand.name == "info") {
-        
-    }
-
-    else if (subcommand.name == "logger") {
-        std::string mode = std::get<std::string>(event.get_parameter("mode"));
-
-        auto data = Config::guildLoadConfig(guild_id_str);
-
-        if (mode == "add") {
-            event.reply("add, no effect.. nanti yh kids msih wip");
-            return;
-        }
-
-        else if (mode == "remove") {
-            event.reply("remove, no effect");
-            return;
-
-        }
-
-    }
-
-
+dpp::slashcommand GuildCommand::GetDefinition(dpp::snowflake bot_id) const {
+    dpp::slashcommand cmd("guild", "Command untuk guild khusus admin", bot_id);
+    cmd.add_option(
+            dpp::command_option(dpp::co_sub_command, "sync", "Sinkronisasi database server")
+        )
+        .add_option(
+            dpp::command_option(dpp::co_sub_command, "logger", "Log debug untuk server")
+                .add_option(
+                    dpp::command_option(dpp::co_string, "mode", "Mode logger", true)
+                        .add_choice(dpp::command_option_choice("add", "add"))
+                        .add_choice(dpp::command_option_choice("remove", "remove"))
+                )
+        )
+        .set_default_permissions(dpp::p_administrator);
+    return cmd;
 }
-*/
+
+void GuildCommand::Execute(const CommandContext& ctx) {
+    ctx.event.reply(
+        dpp::message("Fitur guild sync/logger sedang dalam perbaikan (WIP).")
+        .set_flags(dpp::m_ephemeral)
+    );
+}
+
+} // namespace commands
